@@ -20,7 +20,7 @@ are checked in repositories by hand. Hallmark makes that check automatic and pub
 | Span | From 20 Nov 2026; see [`docs/ai/log.md`](docs/ai/log.md) |
 | Evidence | [`docs/ai/log.md`](docs/ai/log.md) (dated log), [`docs/ai/ledger.jsonl`](docs/ai/ledger.jsonl) (one line per change), [`docs/ai/redteam.md`](docs/ai/redteam.md) (attacks and outcomes), [`docs/ai/reviews/`](docs/ai/reviews/) (2 review reports), [`docs/cbom.json`](docs/cbom.json) (QoreScan CBOM), [`JUDGES.md`](JUDGES.md) |
 | Tests so far | 43 Foundry tests (32 for `HallmarkRegistry` including 3 fuzz tests, 5 stateful invariants across 256×32 = 8,192 calls each, and 6 for the `QuantumGuestbook` sample); 61 verifier tests across 7 files, 24 of them end-to-end on a local chain, including 10 red-team tests that each assert the safe outcome of an attack; all passing |
-| Live | https://hallmark-jade.vercel.app; registry on `qorechain-diana` (6 contracts full-matched and ML-DSA-87 claimed: `HallmarkRegistry`, `QuantumGuestbook`, and 4 `Attenua` contracts built by the same owner); `@agvswira/hallmark@0.1.1` on npm confirms the record from a local recompile; `npm run verify` passes 16/16 keyless live checks |
+| Live | https://hallmark-jade.vercel.app; registry on `qorechain-diana` (11 records on 2 Dec: `HallmarkRegistry`, `QuantumGuestbook`, 8 `Attenua` contracts built by the same owner, and QorePay from another team; another team's project, Assay, reads the registry); `@agvswira/hallmark@0.1.1` on npm confirms the record from a local recompile; `npm run verify` passes 16/16 keyless live checks |
 | Demo video | [`https://youtu.be/bQ6GsjzvASY`](https://youtu.be/bQ6GsjzvASY) — made with the `unveo` skill (22–23 Nov): the agent scouted the live app, recorded it in an automated browser, wrote the narration from the repo with a source on every claim, and built the animated scenes. The voiceover is an AI voice (Kokoro, offline), the music is synthesised. The owner chose the voice and the background and approved every scene on unveo's review page. See the log, 23 Nov |
 | AI at runtime | None, by design: a verification result has to be deterministic and reproducible, so no model sits in the verification path |
 
@@ -115,6 +115,7 @@ an autonomous testing system. Hallmark uses all three, each with its own evidenc
 | CLAUDE.md asks for one commit per logical change, but the 26 Nov hardening landed as two batch commits, each with several changes | Audit of the history against CLAUDE.md (29 Nov) | Not rewritten: rewriting would break every hash the ledger cites. Rule restated; later work is split per change | `060c101` · `9d88633` · no test: a process rule; `npm run ai:verify` now checks the ledger against git |
 | The ledger schema said dates were UTC, but entries were written in the owner's local time (UTC+8). Three entries listed report files that only landed in the next docs commit (L-0026, L-0028, L-0034) | The first run of `npm run ai:verify` (29 Nov) | Schema states UTC+8; the three file lists corrected to what their commits touched | `35129eb` · no test of its own: `npm run ai:verify` is the check |
 | The verifier's `package-lock.json`, written by npm 11.6 on Windows, left out `@emnapi/core` and `@emnapi/runtime` (needed by the optional wasm32 build of rolldown) and still said version 0.1.0, so `npm ci` refused it on Linux | The first CI run (`npm ci` on npm 11.19.1); reproduced locally with `npx npm@11.19.1 ci --dry-run` | Lockfile regenerated with npm 11.19.1 `--package-lock-only`; no package changed version; all four packages pass `npm ci --dry-run` with that npm | `b66b03f` · no test: CI's `npm ci` is the check |
+| The README never cited the hybrid-signed transactions Quantum Pass asks for (only shortened EVM hashes), did not say that a claim is an EVM transaction with proof of possession recorded but not required, and still said "6 total" records with a link to the old AttenuaVault | A separate audit session on 2 Dec, checking the repository the way a juror would | Proof on chain section with 8 full hashes re-read on chain, the claim's guarantees stated in Trust and security and Limits, counts and links updated; no redeploy | `ac9512d` · no test: documentation; the hashes were re-read on chain before committing |
 
 This table grows with the project. Every row names the commit that carries the fix and the test that guards it, or says why there is none; `npm run ai:verify` fails if a hash or a test name does not exist. A row written before its commit exists says `pending-commit` until the hash is filled in.
 
@@ -138,6 +139,7 @@ What the human decided, numbered as in [`docs/ai/log.md`](docs/ai/log.md), where
 | D12 | 23 Nov | Make the demo video with unveo and an AI voice; approved script, voice and background; asked for one more round of fixes |
 | D13 | 27 Nov | Harden the submission for the fest's awards |
 | D14 | 29 Nov | Make this record machine-checkable: build `npm run ai:verify`, run it in CI, and fix what it finds |
+| D15 | 2 Dec | Apply a separate audit session's README fixes on deadline day, without redeploying the registry |
 
 Ledger entries with an empty `owner` field are changes with no separate owner decision; the owner reviewed
 them when deciding to push (see [`docs/ai/README.md`](docs/ai/README.md)).
@@ -162,3 +164,8 @@ npx @agvswira/hallmark check 0xa901ee7138266abc456c8d717fa94b043078b8c4   # reco
   authenticator lanes (a linked key executing EVM calls for a native account) may reach it; not yet tried.
 - The precompile is mocked in local tests; its behaviour on the live testnet is checked separately
   once the registry is deployed.
+- A claim is an EVM transaction from the deployer, checked with `pqcKeyStatus`, not an ML-DSA-87
+  signature over the claim, and proof of possession is recorded rather than required. While the
+  deployer's EVM window is open, the classical key alone could send a claim. A `pqcVerify`-signed
+  claim needs a new registry; it was not redeployed during the fest because every record and badge
+  points at the current address.

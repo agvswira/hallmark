@@ -472,3 +472,28 @@ CI badge, so the note about "the second badge" still points at Hallmark's own ba
 "Orchestrator" and "Gemini 4 Neon High"; saved as
 [`antigravity-model-picker.png`](antigravity-model-picker.png) and linked from AI_USAGE.md. It was taken
 on 29 Nov, after the 27 Nov session it documents, so it shows the label the IDE uses, not that session.
+
+## 2026-12-02: deadline day, README checked as a juror would
+
+Agent: Claude Code (desktop app), model Claude Opus 5.5.
+
+**Owner decided (D15):** apply the README fixes from a separate audit session (run at about 08:00 UTC)
+on deadline day, without redeploying the registry, because every record and badge points at it.
+
+**Agent (reviewer + builder):**
+- Re-checked the audit before using it: the README had no full transaction hash; all 8 hashes in its
+  draft matched the chain (`MsgRegisterPQCKeyV2`, `MsgOpenEVMWindow` with `PQCHybridSignature`,
+  `allowed_targets = [registry]`, blocks and created addresses); `claim()` returns `possessionProven`
+  from `_requireMlDsaKey` without requiring it.
+- Found that Assay, another team's project and also a source verifier, reads `HallmarkRegistry`
+  (`packages/core/src/hallmark.ts`) and lists it as `exact_match`; Hallmark started 20 Nov, Assay 25 Nov.
+- README (`ac9512d`): Proof on chain, Hallmark and other verifiers, what a claim proves, scaffold commit
+  `7fc3108`, 11 records including QorePay from another team; JUDGES and AI_USAGE counts and links.
+
+**Learned / went wrong:**
+- The required hybrid-signed transaction existed on chain from 20 Nov but was never cited; a juror's
+  script reading the README would have found none. Recorded as mistake 31.
+- The audit's suggested scaffold wording ("untouched scaffold commit") did not fit: the template's
+  `Counter` was replaced before the first commit, so the README says that instead.
+
+**Checked:** the 8 transactions on chain; Sourcify's chain list (469 chains, no 9800); `npm run ai:verify`.
